@@ -76,6 +76,7 @@
   .loc{margin-top:22px;display:flex;align-items:center;gap:5px;font-size:14px;opacity:.9}
   .loc .sep{opacity:.6}
   #clock{font-variant-numeric:tabular-nums}
+  #wx{font-variant-numeric:tabular-nums}
   .status{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;opacity:.9;max-width:100%}
   .status #stext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#80848e}
@@ -175,7 +176,7 @@
     <p class="bio glow"><span id="type"></span><span class="caret">|</span></p>
     <p class="loc glow">
       <svg viewBox="0 0 12 16" aria-hidden="true"><path fill="#fff" d="M6 0a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 6 3.8a2.2 2.2 0 0 1 0 4.4z"/></svg>
-      NY <span class="sep">·</span> <span id="clock">--:--</span>
+      NY <span class="sep">·</span> <span id="clock">--:--</span> <span class="sep" id="wxsep" hidden>·</span> <span id="wx" hidden></span>
     </p>
     <p class="status glow" id="status" hidden><span class="dot" id="dot"></span><span id="stext"></span></p>
 
@@ -377,6 +378,21 @@ function tick(){
   try{ $('clock').textContent = new Date().toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).toLowerCase(); }catch(e){}
 }
 tick(); setInterval(tick, 1000);
+
+/* ---------- weather? ---------- */
+
+const WX_ICONS= { 0:'☀', 1:'🌤', 2:'⛅', 3:'☁', 45:'🌫', 48:'🌫', 51:'🌦', 53:'🌦', 55:'🌦',
+  61:'🌧', 63:'🌧', 65:'🌧', 66:'🌧', 67:'🌧', 71:'🌨', 73:'🌨', 75:'❄', 77:'❄',
+  80:'🌦', 81:'🌧', 82:'🌧', 85:'🌨', 86:'❄', 95:'⛈', 96:'⛈', 99:'⛈' };
+  async function weather(){
+    try{
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.71&longitude=-74.01&current=temperature_2m,weather_code&temperature_unit=celsius');
+      const c = (await r.json()).current;
+      document.getElementById('wx').textContent = Math.round(c.temperature_2m) + '°C ' + (WX_ICONS[c.weather_code] || '');
+      document.getElementById('wx').hidden = false;
+      document.getElementById('wxsep').hidden = false;
+    }catch(e){}
+  }
 
 /* ---------- live discord status + spotify (lanyard) ---------- */
 const DISCORD_ID = '1486589944217604227';
