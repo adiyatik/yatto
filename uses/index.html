@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>devices — yatto.lol</title>
 <meta name="description" content="what i play and build on">
 <meta property="og:type" content="website">
@@ -12,170 +12,85 @@
 <meta property="og:description" content="what i play and build on">
 <meta property="og:image" content="https://yatto.lol/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#030305">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M15 22l11 10-11 10' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M31 44h18' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{ --glow: rgba(255,255,255,.55); --dim: .55; }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{min-height:100%;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  a{color:inherit;text-decoration:none}
-  ::selection{background:#fff;color:#000}
-
-  #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transform:scale(1.04);
-    filter:blur(3px) saturate(.9);opacity:0;transition:opacity 1.2s ease}
-  #bg.on{opacity:1}
-  #haze{position:fixed;inset:-20%;z-index:0;
-    background:radial-gradient(40% 35% at 30% 40%,rgba(120,90,170,.35),transparent 70%),
-      radial-gradient(35% 30% at 70% 60%,rgba(70,90,150,.3),transparent 70%),#08070b}
-  #shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:rgba(0,0,0,var(--dim))}
-  #lens{position:fixed;inset:0;z-index:2;pointer-events:none;
-    background:radial-gradient(ellipse 75% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 85%,rgba(0,0,0,.92) 100%);
-    box-shadow:inset 0 0 0 2px #000,inset 0 0 120px 30px rgba(0,0,0,.7);border-radius:28px}
-  #grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
-    background-image:radial-gradient(rgba(255,255,255,.55) .6px,transparent .7px);background-size:3px 3px}
-
-  .glow{text-shadow:0 0 10px var(--glow),0 0 24px rgba(255,255,255,.18)}
-  main{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;align-items:center;
-    padding:12vh 24px 120px;opacity:0;transform:translateY(10px);transition:opacity 1s ease .15s,transform 1s ease .15s}
-  body.in main{opacity:1;transform:none}
-  h1{font-size:38px;font-weight:600;text-align:center}
-  .sub{margin-top:10px;font-size:17px;font-weight:500;opacity:.9;text-align:center}
-
-  section{width:min(520px,100%);margin-top:44px}
-  h2{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin:0 0 10px 4px}
-  .list{border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
-  .row{display:flex;align-items:baseline;gap:14px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.06);transition:background .2s}
-  .row:first-child{border-top:0}
-  .row:hover{background:rgba(255,255,255,.05)}
-  .k{flex:none;width:78px;font-size:13px;opacity:.5}
-  .v{font-size:17px;font-weight:500}
-  .p{margin-left:auto;font-size:13px;opacity:.55;text-align:right}
-  @media (max-width:520px){.row{padding:13px 14px;gap:10px;flex-wrap:wrap}.k{width:68px}.v{font-size:15px}.p{width:100%;margin-left:78px;text-align:left}}
-
-  .dl{display:flex;align-items:center;gap:14px;padding:16px 18px;transition:background .2s,transform .2s,border-color .2s}
-  .dl:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);transform:translateY(-2px)}
-  .dl .ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.08)}
-  .dl .ic svg{width:20px;height:20px;filter:drop-shadow(0 0 5px var(--glow))}
-  .dl .txt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
-  .dl .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dl .p{flex:none;margin-left:auto}
-  @media (max-width:520px){.dl{padding:14px}.dl .v{font-size:15px}.dl .p{display:none}}
-  .dl .p2{font-size:13px;opacity:.55}
-  .pages{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:3;display:flex;align-items:center;
-    gap:14px;font-size:15px;font-weight:500;white-space:nowrap;padding:6px 14px;border-radius:99px;
-    background:rgba(10,10,12,.6);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  .pages span{opacity:.45}
-  .pages a{opacity:.8;transition:opacity .2s,letter-spacing .2s}
-  .pages a:hover,.pages a.here{opacity:1}
-  .pages a.here{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-  .pages a:hover{letter-spacing:.04em}
-  @media (prefers-reduced-motion:reduce){main{transition:none}}
-  /* ---------- custom cursor ---------- */
-  #c-dot,#c-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:100;border-radius:50%;opacity:0;will-change:transform}
-  #c-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff;box-shadow:0 0 8px #fff,0 0 18px rgba(255,255,255,.6)}
-  #c-ring{width:30px;height:30px;margin:-15px 0 0 -15px;border:1px solid rgba(255,255,255,.55);
-    box-shadow:0 0 12px rgba(255,255,255,.25);transition:width .2s,height .2s,margin .2s,border-color .2s,background .2s}
-  #c-ring.hov{width:46px;height:46px;margin:-23px 0 0 -23px;border-color:#fff;background:rgba(255,255,255,.08)}
-  #c-ring.down{width:22px;height:22px;margin:-11px 0 0 -11px}
-  @media (pointer:fine){html.cc,html.cc *{cursor:none!important}html.cc #c-dot,html.cc #c-ring{opacity:1}}
-  html.cc.out #c-dot,html.cc.out #c-ring{opacity:0}
-</style>
+<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
 <body>
-<div id="haze"></div>
-<video id="bg" autoplay muted loop playsinline preload="auto"><source src="/bg.mp4" type="video/mp4"></video>
-<div id="shade"></div><div id="lens"></div><div id="grain"></div>
 
-<main>
-  <h1 class="glow">devices</h1>
-  <p class="sub glow">what i play and build on</p>
+<div class="bg" aria-hidden="true">
+  <video muted loop playsinline preload="auto" poster="/bg-poster.jpg" disablepictureinpicture>
+    <source src="/bg.mp4" type="video/mp4">
+  </video>
+  <div class="bg-shade"></div>
+  <canvas id="fx"></canvas>
+  <div class="bg-scan"></div>
+  <div class="bg-grain"></div>
+  <div class="bg-vig"></div>
+</div>
 
-  <section>
-    <h2 class="glow">pc</h2>
-    <div class="list">
-      <div class="row"><span class="k">cpu</span><span class="v glow">intel core i5-13400f</span></div>
-      <div class="row"><span class="k">gpu</span><span class="v glow">nvidia rtx 4060</span></div>
-      <div class="row"><span class="k">ram</span><span class="v glow">24 gb</span></div>
-    </div>
+<header class="osd">
+  <div class="rec"><i></i><b>rec</b><span class="tnum" id="tc">00:00:00</span></div>
+  <div><span>nyc</span><span class="tnum" id="clock">--:--</span></div>
+</header>
+
+<main class="page">
+  <header class="page-head">
+    <h1 class="page-title fade" data-glitch data-text="DEVICES" style="--d:60">DEVICES</h1>
+    <p class="by fade" style="--d:180"><i></i><span>what i play and build on</span><i></i></p>
+  </header>
+
+  <section class="spec fade" style="--d:260">
+    <h2><small>01</small>pc</h2>
+    <dl>
+      <div class="row"><dt>cpu</dt><dd>intel core i5-13400f</dd><dd class="note" aria-hidden="true"></dd></div>
+      <div class="row"><dt>gpu</dt><dd>nvidia rtx 4060</dd><dd class="note" aria-hidden="true"></dd></div>
+      <div class="row"><dt>ram</dt><dd>24 gb</dd><dd class="note" aria-hidden="true"></dd></div>
+    </dl>
+  </section>
+  <section class="spec fade" style="--d:340">
+    <h2><small>02</small>gear</h2>
+    <dl>
+      <div class="row"><dt>mouse</dt><dd>attack shark r5 ultra</dd><dd class="note" aria-hidden="true"></dd></div>
+      <div class="row"><dt>mic</dt><dd>razer seiren v3 mini</dd><dd class="note" aria-hidden="true"></dd></div>
+      <div class="row"><dt>keyboard</dt><dd>razer huntsman mini</dd><dd class="note">60%</dd></div>
+      <div class="row"><dt>monitor 1</dt><dd>acer nitro xv240y w3</dd><dd class="note">23.8″ · 1080p · 240hz</dd></div>
+      <div class="row"><dt>monitor 2</dt><dd>aoc 22b30hm2</dd><dd class="note">21.5″ · 1080p · 100hz</dd></div>
+    </dl>
+  </section>
+  <section class="spec fade" style="--d:420">
+    <h2><small>03</small>software</h2>
+    <dl>
+      <div class="row"><dt>os</dt><dd>atlas os</dd><dd class="note" aria-hidden="true"></dd></div>
+      <div class="row"><dt>client</dt><dd>oneclient</dd><dd class="note">minecraft</dd></div>
+    </dl>
+  </section>
+  <section class="spec fade" style="--d:500">
+    <h2><small>04</small>settings</h2>
+    <dl>
+      <div class="row"><dt>dpi</dt><dd>800</dd><dd class="note" aria-hidden="true"></dd></div>
+      <div class="row"><dt>sens</dt><dd>57%</dd><dd class="note">in game</dd></div>
+    </dl>
   </section>
 
-  <section>
-    <h2 class="glow">gear</h2>
-    <div class="list">
-      <div class="row"><span class="k">mouse</span><span class="v glow">attack shark r5 ultra</span></div>
-      <div class="row"><span class="k">mic</span><span class="v glow">razer seiren v3 mini</span></div>
-      <div class="row"><span class="k">keyboard</span><span class="v glow">razer huntsman mini</span><span class="p">60%</span></div>
-      <div class="row"><span class="k">monitor 1</span><span class="v glow">acer nitro xv240y w3</span><span class="p">23.8″ · 1080p · 240hz</span></div>
-      <div class="row"><span class="k">monitor 2</span><span class="v glow">aoc 22b30hm2</span><span class="p">21.5″ · 1080p · 100hz</span></div>
-    </div>
-  </section>
-
-  <section>
-    <h2 class="glow">software</h2>
-    <div class="list">
-      <div class="row"><span class="k">os</span><span class="v glow">atlas os</span></div>
-      <div class="row"><span class="k">client</span><span class="v glow">oneclient</span><span class="p">minecraft</span></div>
-    </div>
-  </section>
-
-  <section>
-    <h2 class="glow">settings</h2>
-    <div class="list">
-      <div class="row"><span class="k">dpi</span><span class="v glow">800</span></div>
-      <div class="row"><span class="k">sens</span><span class="v glow">57%</span><span class="p">in game</span></div>
-    </div>
-  </section>
-
-  <section>
-    <h2 class="glow">oneclient config</h2>
-    <a class="list dl" href="/dl/yatto-oneclient-cfg.zip" download>
-      <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="txt"><span class="v glow">yatto-oneclient-cfg.zip</span><span class="p2">my full oneclient settings · huds, zoom, fov, blur &amp; more</span></span>
-      <span class="p">85 kb</span>
+  <section class="spec fade" style="--d:580">
+    <h2><small>05</small>oneclient config</h2>
+    <a class="dl" href="/dl/yatto-oneclient-cfg.zip" download>
+      <span class="dl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></span>
+      <span class="dl-t"><b>yatto-oneclient-cfg.zip</b><span>my full oneclient settings · huds, zoom, fov, blur &amp; more</span></span>
+      <span class="dl-s">85 kb</span>
     </a>
   </section>
 </main>
 
-<nav class="pages glow" aria-label="pages">
-  <a href="/">home</a>
-  <span>·</span>
-  <a href="/uses/" class="here">devices</a>
+<nav class="page-nav" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>home</a>
+  <a href="/uses/" class="here" aria-current="page">devices</a>
+  <button type="button" data-fx aria-pressed="true" aria-label="Background motion">motion <b>on</b></button>
 </nav>
 
-<script>
-  const bg = document.getElementById('bg');
-  function showBg(){ bg.classList.add('on'); }
-  if (bg.readyState >= 3) showBg(); else bg.addEventListener('canplay', showBg, { once: true });
-  requestAnimationFrame(() => document.body.classList.add('in'));
-
-/* ---------- custom cursor (mouse only, phones keep the normal touch) ---------- */
-(() => {
-  if (!matchMedia('(pointer:fine)').matches) return;
-  const dot = document.createElement('div'), ring = document.createElement('div');
-  dot.id = 'c-dot'; ring.id = 'c-ring'; document.body.append(dot, ring);
-  const root = document.documentElement; root.classList.add('cc');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, moved = false;
-  addEventListener('mousemove', e => {
-    x = e.clientX; y = e.clientY; moved = true;
-    dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-    ring.classList.toggle('hov', !!(e.target.closest && e.target.closest('a,button,input,[role=slider]')));
-  });
-  addEventListener('mousedown', () => ring.classList.add('down'));
-  addEventListener('mouseup', () => ring.classList.remove('down'));
-  document.addEventListener('mouseleave', () => root.classList.add('out'));
-  document.addEventListener('mouseenter', () => root.classList.remove('out'));
-  (function loop(){
-    const k = still ? 1 : .18;
-    rx += (x - rx) * k; ry += (y - ry) * k;
-    if (moved) ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
-    requestAnimationFrame(loop);
-  })();
-})();
-</script>
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="/assets/fx.js?v=2"></script>
 </body>
 </html>

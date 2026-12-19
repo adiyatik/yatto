@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>adi — yatto.lol</title>
 <meta name="description" content="touch grass? never heard of her">
 
@@ -18,476 +18,168 @@
 <meta name="twitter:title" content="adi">
 <meta name="twitter:description" content="touch grass? never heard of her">
 <meta name="twitter:image" content="https://yatto.lol/og.png">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#030305">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M15 22l11 10-11 10' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M31 44h18' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-
-<style>
-  /* ============ edit me ============ */
-  :root{
-    --glow: rgba(255,255,255,.55);   /* text + icon glow */
-    --dim: .42;                      /* how dark the video gets (0 = none, 1 = black) */
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  body{overflow:hidden}
-  ::selection{background:#fff;color:#000}
-  a{color:inherit;text-decoration:none}
-  button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
-  [hidden]{display:none!important}
-
-  /* ---------- background video ---------- */
-  #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
-    transform:scale(1.04);filter:blur(1.5px) saturate(.9);opacity:0;transition:opacity 1.2s ease}
-  #bg.on{opacity:1}
-  /* fallback when there's no video yet: slow drifting haze */
-  #haze{position:fixed;inset:-20%;z-index:0;
-    background:
-      radial-gradient(40% 35% at 30% 40%,rgba(120,90,170,.35),transparent 70%),
-      radial-gradient(35% 30% at 70% 60%,rgba(70,90,150,.3),transparent 70%),
-      radial-gradient(50% 40% at 50% 90%,rgba(160,150,190,.18),transparent 70%),#08070b;
-    animation:drift 22s ease-in-out infinite alternate}
-  @keyframes drift{to{transform:translate(4%,-3%) rotate(6deg) scale(1.08)}}
-  #shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:rgba(0,0,0,var(--dim))}
-  /* fisheye-ish vignette + rounded "lens" corners */
-  #lens{position:fixed;inset:0;z-index:2;pointer-events:none;
-    background:radial-gradient(ellipse 75% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 85%,rgba(0,0,0,.92) 100%);
-    box-shadow:inset 0 0 0 2px #000,inset 0 0 120px 30px rgba(0,0,0,.7);border-radius:28px}
-  /* fine dot grain, like the screen-door look */
-  #grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
-    background-image:radial-gradient(rgba(255,255,255,.55) .6px,transparent .7px);background-size:3px 3px}
-
-  /* ---------- center card ---------- */
-  main{position:relative;z-index:3;height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(520px,100%);
-    opacity:0;transform:translateY(10px) scale(.98);transition:opacity 1s ease .15s,transform 1s ease .15s}
-  body.in .card{opacity:1;transform:none}
-  .glow{text-shadow:0 0 10px var(--glow),0 0 24px rgba(255,255,255,.18)}
-  .who{display:flex;align-items:center;gap:12px}
-  .pfp{width:44px;height:44px;border-radius:50%;flex:none;background:url(/pfp-nyc.jpg) center/cover no-repeat;
-    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid rgba(255,255,255,.35);
-    box-shadow:0 0 10px rgba(255,255,255,.35),0 0 24px rgba(255,255,255,.12)}
-  @media (max-width:520px){.pfp{width:38px;height:38px}}
-  h1{font-size:38px;font-weight:600;letter-spacing:.01em;line-height:1.1}
-  .bio{margin-top:10px;font-size:17px;font-weight:500;opacity:.92}
-  .loc{margin-top:22px;display:flex;align-items:center;gap:5px;font-size:14px;opacity:.9}
-  .loc .sep{opacity:.6}
-  #clock{font-variant-numeric:tabular-nums}
-  #wx{font-variant-numeric:tabular-nums}
-  .status{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;opacity:.9;max-width:100%}
-  .status #stext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#80848e}
-  .dot.online{background:#3ba55d;box-shadow:0 0 8px #3ba55d}
-  .dot.idle{background:#faa61a;box-shadow:0 0 8px #faa61a}
-  .dot.dnd{background:#ed4245;box-shadow:0 0 8px #ed4245}
-  .dot.spotify{background:#1ed760;box-shadow:0 0 8px #1ed760}
-  .loc svg{width:12px;height:14px;filter:drop-shadow(0 0 5px var(--glow))}
-
-  .icons{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-  .icons a{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;
-    transition:transform .2s ease}
-  .icons a svg,.icons a img{width:30px;height:30px;fill:#fff;filter:drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 14px rgba(255,255,255,.25))}
-  .icons a img{width:26px;height:26px;border-radius:4px;image-rendering:pixelated}
-  .icons a:hover{transform:translateY(-3px) scale(1.08)}
-  .icons a::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 4px;
-    white-space:nowrap;font-size:12px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.6);
-    backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .15s,translate .15s}
-  .icons a:hover::after{opacity:1;translate:-50% 0}
-
-  .views{align-self:flex-start;margin-top:14px;margin-left:-60px;display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}
-  .views svg{width:15px;height:15px;fill:#fff;filter:drop-shadow(0 0 4px var(--glow))}
-  @media (max-width:640px){.views{align-self:center;margin-left:0}}
-
-  /* ---------- player ---------- */
-  .player{margin-top:72px;width:min(560px,100%);display:flex;align-items:center;gap:12px;font-size:15px;opacity:.85}
-  .player .t{flex:none;width:38px;font-variant-numeric:tabular-nums;opacity:.85}
-  .player .t:first-child{text-align:right}
-  .seek{position:relative;flex:1;height:14px;cursor:pointer;display:flex;align-items:center}
-  .seek::before{content:"";position:absolute;left:0;right:0;height:1.5px;background:rgba(255,255,255,.35);border-radius:2px}
-  .seek i{position:relative;height:3px;width:0;background:#fff;border-radius:3px;box-shadow:0 0 8px var(--glow)}
-  .ctl{display:flex;align-items:center;gap:10px;margin-left:8px}
-  .ctl button{display:grid;place-items:center;width:22px;height:22px;opacity:.85;transition:opacity .15s,transform .15s}
-  .ctl button:hover{opacity:1;transform:scale(1.12)}
-  .ctl svg{width:14px;height:14px;fill:#fff;filter:drop-shadow(0 0 4px var(--glow))}
-  .ctl #pp svg{width:20px;height:20px}
-  .lyrics{margin-top:22px;width:min(560px,100%);min-height:2.6em;display:flex;align-items:center;justify-content:center}
-  .lyrics p{font-size:18px;font-weight:500;line-height:1.3;transition:opacity .35s ease,transform .35s ease,filter .35s ease}
-  .lyrics p.out{opacity:0;transform:translateY(6px);filter:blur(3px)}
-  @media (max-width:520px){.lyrics p{font-size:16px}}
-  .vol{display:flex;align-items:center;gap:6px;margin-left:6px}
-  .vol button{display:grid;place-items:center;width:20px;height:20px;opacity:.85}
-  .vol button:hover{opacity:1}
-  .vol svg{width:16px;height:16px;fill:#fff;filter:drop-shadow(0 0 4px var(--glow))}
-  #vol{-webkit-appearance:none;appearance:none;width:70px;height:14px;background:none;cursor:pointer;--v:50%}
-  #vol::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(90deg,#fff var(--v),rgba(255,255,255,.3) var(--v))}
-  #vol::-moz-range-track{height:2px;border-radius:2px;background:linear-gradient(90deg,#fff var(--v),rgba(255,255,255,.3) var(--v))}
-  #vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-4px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--glow)}
-  #vol::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--glow)}
-  @media (max-width:520px){#vol{width:48px}.vol{margin-left:2px}}
-  .pages{position:fixed;left:50%;bottom:clamp(90px,15vh,140px);translate:-50% 0;z-index:3;
-    display:flex;align-items:center;gap:14px;font-size:15px;font-weight:500;white-space:nowrap;
-    opacity:0;transition:opacity 1s ease .4s}
-  body.in .pages{opacity:1}
-  .pages span{opacity:.45}
-  .pages a{opacity:.8;transition:opacity .2s,letter-spacing .2s}
-  .pages a:hover{opacity:1;letter-spacing:.04em}
-  @media (max-height:700px){.pages{bottom:28px}}
-  .track{margin-top:10px;font-size:12px;opacity:.55;min-height:1em}
-  @media (max-width:520px){h1{font-size:32px}.bio{font-size:15px}.player{margin-top:48px;font-size:13px;gap:8px}.player .t{width:32px}}
-
-  .bio{min-height:1.5em}
-  .caret{margin-left:1px;font-weight:400;animation:blink 1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-
-  .toast{position:fixed;left:50%;bottom:26px;translate:-50% 16px;opacity:0;z-index:11;font-size:13px;
-    padding:8px 13px;border-radius:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);transition:.25s}
-  .toast.on{opacity:1;translate:-50% 0}
-
-  @media (prefers-reduced-motion:reduce){#haze,.caret{animation:none}.card{transition:none}}
-  /* ---------- custom cursor ---------- */
-  #c-dot,#c-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:100;border-radius:50%;opacity:0;will-change:transform}
-  #c-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff;box-shadow:0 0 8px #fff,0 0 18px rgba(255,255,255,.6)}
-  #c-ring{width:30px;height:30px;margin:-15px 0 0 -15px;border:1px solid rgba(255,255,255,.55);
-    box-shadow:0 0 12px rgba(255,255,255,.25);transition:width .2s,height .2s,margin .2s,border-color .2s,background .2s}
-  #c-ring.hov{width:46px;height:46px;margin:-23px 0 0 -23px;border-color:#fff;background:rgba(255,255,255,.08)}
-  #c-ring.down{width:22px;height:22px;margin:-11px 0 0 -11px}
-  @media (pointer:fine){html.cc,html.cc *{cursor:none!important}html.cc #c-dot,html.cc #c-ring{opacity:1}}
-  html.cc.out #c-dot,html.cc.out #c-ring{opacity:0}
-</style>
+<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
-<body>
+<body class="pre">
 
-<div id="haze"></div>
-<!-- background clip: bg.mp4 -->
-<video id="bg" autoplay muted loop playsinline preload="auto">
-  <source src="/bg.mp4" type="video/mp4">
-</video>
-<div id="shade"></div>
-<div id="lens"></div>
-<div id="grain"></div>
+<!-- ============ background: footage, shade, particles, scanlines, grain, vignette ============ -->
+<div class="bg" aria-hidden="true">
+  <video muted loop playsinline preload="auto" poster="/bg-poster.jpg" disablepictureinpicture>
+    <source src="/bg.mp4" type="video/mp4">
+  </video>
+  <div class="bg-shade"></div>
+  <canvas id="fx"></canvas>
+  <div class="bg-scan"></div>
+  <div class="bg-grain"></div>
+  <div class="bg-vig"></div>
+</div>
 
+<!-- ============ entrance ============ -->
+<div class="gate" id="gate" role="button" tabindex="0" aria-label="Enter yatto.lol — starts music">
+  <div class="gate-spot" id="spot"></div>
+  <div class="gate-line"></div>
+  <div class="gate-hint" id="gateHint">click anywhere to enter</div>
+</div>
 
-<main>
-  <div class="card">
-    <div class="who"><span class="pfp" role="img" aria-label="adi"></span><h1 class="glow">adi</h1></div>
-    <p class="bio glow"><span id="type"></span><span class="caret">|</span></p>
-    <p class="loc glow">
-      <svg viewBox="0 0 12 16" aria-hidden="true"><path fill="#fff" d="M6 0a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 6 3.8a2.2 2.2 0 0 1 0 4.4z"/></svg>
-      NY <span class="sep">·</span> <span id="clock">--:--</span> <span class="sep" id="wxsep" hidden>·</span> <span id="wx" hidden></span>
-    </p>
-    <p class="status glow" id="status" hidden><span class="dot" id="dot"></span><span id="stext"></span></p>
+<!-- ============ camcorder corners ============ -->
+<header class="osd rv" style="--d:150">
+  <div class="rec"><i></i><b>rec</b><span class="tnum" id="tc">00:00:00</span></div>
+  <div><span>nyc</span><span class="tnum" id="clock">--:--</span><span class="sep wx" id="wxsep" hidden>/</span><span class="wx" id="wx" hidden></span></div>
+</header>
 
-    <nav class="icons" aria-label="socials">
-      <a href="https://discord.com/users/1486589944217604227" id="discord" data-tip="discord" target="_blank" rel="noopener" aria-label="discord"><svg viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
-      <a href="https://www.instagram.com/adiyatnz" data-tip="@adiyatnz" target="_blank" rel="noopener" aria-label="instagram"><svg viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
-      <a href="https://www.tiktok.com/@4diy4t" data-tip="@4diy4t" target="_blank" rel="noopener" aria-label="tiktok"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
-      <a href="mailto:yatto@yatto.lol" id="email" data-tip="yatto@yatto.lol" aria-label="email"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm.8 2.2v.3l8.2 5.6 8.2-5.6v-.3zm0 2.7V17h16.4V9.9l-8.2 5.5z"/></svg></a>
-      <a href="https://namemc.com/profile/knqr.5" data-tip="knqr" target="_blank" rel="noopener" aria-label="namemc"><img id="mc" alt="" src="https://mc-heads.net/avatar/knqr/52"></a>
-    </nav>
-
-    <div class="views glow" title="views">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>
-      <span id="views">—</span>
-    </div>
-
-    <div class="player glow">
-      <span class="t" id="cur">0:00</span>
-      <div class="seek" id="seek" role="slider" aria-label="seek"><i id="fill"></i></div>
-      <span class="t" id="dur">0:00</span>
-      <div class="ctl">
-        <button id="prev" aria-label="previous"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
-        <button id="pp" aria-label="play/pause"><svg viewBox="0 0 16 16" id="ppi"><path d="M4 2l10 6-10 6z"/></svg></button>
-        <button id="next" aria-label="next"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
-      </div>
-      <div class="vol">
-        <button id="mute" aria-label="mute"><svg viewBox="0 0 16 16" id="vi"></svg></button>
-        <input type="range" id="vol" min="0" max="1" step="0.01" value="0.5" aria-label="volume">
-      </div>
-    </div>
-    <div class="track glow" id="track"></div>
-    <div class="lyrics" id="lyrics" hidden><p class="glow" id="ly"></p></div>
+<main class="stage" id="stage">
+  <div class="word-wrap" id="wordWrap">
+    <div class="halo" id="halo"></div>
+    <h1 class="word" id="word" data-glitch data-text="YATTO.LOL" aria-label="yatto.lol">YATTO.LOL</h1>
   </div>
+  <p class="by rv" style="--d:120"><i></i><span>by <b>adi</b></span><i></i></p>
+
+  <!-- live discord presence -->
+  <section class="dc rv" id="dc" style="--d:200" aria-label="Discord presence">
+    <span class="dc-in"></span>
+    <span class="dc-av" id="pfp" role="img" aria-label="adi"><i class="dc-dot" id="dot"></i></span>
+    <div class="dc-body">
+      <div class="dc-row">
+        <span class="dc-name">adi</span>
+        <button class="dc-user" id="dcCopy" type="button" aria-label="Copy Discord username yattoo">@yattoo</button>
+      </div>
+      <div class="dc-status" id="dcStatus" aria-live="polite">connecting</div>
+      <div class="dc-act" id="dcAct" hidden></div>
+    </div>
+    <a class="dc-open" href="https://discord.com/users/1486589944217604227" target="_blank" rel="noopener" aria-label="Open Discord profile">
+      <svg viewBox="0 0 16 16"><path d="M5 11l6-6M6 5h5v5"/></svg>
+    </a>
+  </section>
+
+  <p class="bio rv" style="--d:290"><span id="type"></span><span class="caret" aria-hidden="true"></span></p>
+
+  <nav class="soc rv" style="--d:370" aria-label="Socials">
+    <a href="https://discord.com/users/1486589944217604227" data-tip="discord" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
+    <a href="https://www.instagram.com/adiyatnz" data-tip="@adiyatnz" target="_blank" rel="noopener" aria-label="Instagram @adiyatnz"><svg viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+    <a href="https://www.tiktok.com/@4diy4t" data-tip="@4diy4t" target="_blank" rel="noopener" aria-label="TikTok @4diy4t"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+    <a href="mailto:yatto@yatto.lol" id="email" data-tip="yatto@yatto.lol" aria-label="Email yatto@yatto.lol (click to copy)"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm.8 2.2v.3l8.2 5.6 8.2-5.6v-.3zm0 2.7V17h16.4V9.9l-8.2 5.5z"/></svg></a>
+    <a href="https://namemc.com/profile/knqr.5" data-tip="knqr" target="_blank" rel="noopener" aria-label="NameMC knqr"><img id="mc" alt="" width="24" height="24" src="https://mc-heads.net/avatar/knqr/52"></a>
+  </nav>
+
+  <nav class="sub rv" style="--d:450" aria-label="More">
+    <a href="/uses/">devices <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg></a>
+    <span class="bar" aria-hidden="true"></span>
+    <span title="views"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.8"/></svg><b id="views">—</b><span class="sr">views</span></span>
+    <span class="bar" aria-hidden="true"></span>
+    <button type="button" data-fx aria-pressed="true" aria-label="Background motion">motion <b>on</b></button>
+  </nav>
 </main>
 
-<nav class="pages glow" aria-label="pages">
-  <a href="/uses/">devices</a>
-</nav>
+<!-- shortcut hints (desktop only) -->
+<div class="keys l rv" style="--d:650" aria-hidden="true">
+  <span><kbd>space</kbd>play</span>
+  <span><kbd>←</kbd><kbd>→</kbd>seek</span>
+  <span><kbd>↑</kbd><kbd>↓</kbd>volume</span>
+  <span><kbd>m</kbd>mute</span>
+</div>
+<div class="keys r rv" style="--d:650" aria-hidden="true">
+  <span>track<kbd>n</kbd><kbd>p</kbd></span>
+  <span>shuffle<kbd>s</kbd></span>
+  <span>repeat<kbd>r</kbd></span>
+  <span>lyrics<kbd>l</kbd></span>
+</div>
 
-<div class="toast" id="toast"></div>
+<!-- ============ floating player ============ -->
+<div class="dock" id="dock">
+  <div class="lyr" id="lyr" hidden aria-live="off"><p id="lyA"></p><p id="lyB"></p></div>
+
+  <div class="pop pop-list" id="popList" role="dialog" aria-label="Playlist">
+    <div class="pop-head"><span id="queueLabel">queue</span><button type="button" id="lyrBtn" aria-pressed="true"><i></i>lyrics</button></div>
+    <ol class="tracks" id="tracks"></ol>
+  </div>
+  <div class="pop pop-vol" id="popVol" role="group" aria-label="Volume">
+    <button class="pl-btn" id="mute" type="button" aria-label="Mute"><svg viewBox="0 0 16 16" id="muteIc"></svg></button>
+    <input class="range" id="vol" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Volume">
+    <output id="volNum">50</output>
+  </div>
+
+  <section class="player" aria-label="Music player">
+    <div class="pl-top">
+      <div class="vinyl" id="vinyl" aria-hidden="true"></div>
+      <div class="pl-info">
+        <div class="pl-meta" id="trkNo">track 01 / 01</div>
+        <div class="pl-title" id="trkTitleBox"><span id="trkTitle">—</span></div>
+        <div class="pl-artist" id="trkArtist">&nbsp;</div>
+      </div>
+      <div class="pl-main">
+        <button class="pl-btn" id="prev" type="button" aria-label="Previous track"><svg viewBox="0 0 16 16"><path d="M3 2.5h2v11H3zM14 2.5v11L6 8z"/></svg></button>
+        <button class="pl-btn pp" id="pp" type="button" aria-label="Play"><svg viewBox="0 0 16 16" id="ppIc"><path d="M4.5 2.2l9.5 5.8-9.5 5.8z"/></svg></button>
+        <button class="pl-btn" id="next" type="button" aria-label="Next track"><svg viewBox="0 0 16 16"><path d="M11 2.5h2v11h-2zM2 2.5v11L10 8z"/></svg></button>
+      </div>
+    </div>
+    <div class="pl-bot">
+      <span class="pl-time" id="cur">0:00</span>
+      <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div>
+      <span class="pl-time" id="dur">0:00</span>
+      <div class="pl-sec">
+        <button class="pl-btn" id="shuf" type="button" aria-label="Shuffle" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M1.5 4.5h2.6c1.2 0 2.3.6 2.9 1.7l1.6 3.1c.6 1.1 1.7 1.7 2.9 1.7h3"/><path d="M1.5 11.5h2.6c.8 0 1.5-.3 2.1-.8M14.5 4.5h-3c-.8 0-1.5.3-2.1.8"/><path d="M12.5 2.5l2 2-2 2M12.5 9.5l2 2-2 2"/></svg></button>
+        <button class="pl-btn" id="rep" type="button" aria-label="Repeat" aria-pressed="true" data-mode="all"><svg viewBox="0 0 16 16"><path d="M2.5 7.5v-1a2 2 0 0 1 2-2h9M11.5 2.5l2 2-2 2M13.5 8.5v1a2 2 0 0 1-2 2h-9M4.5 13.5l-2-2 2-2"/></svg><span class="one">1</span></button>
+        <button class="pl-btn" id="volBtn" type="button" aria-label="Volume" aria-expanded="false" aria-controls="popVol"><svg viewBox="0 0 16 16" id="volIc"></svg></button>
+        <button class="pl-btn" id="listBtn" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="popList"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h7.5"/></svg></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ============ edit me ============
-   songs: put mp3s in /music/ and list them here.
-   leave it empty and the player just controls the background video's own sound. */
-const TRACKS = [
-  { title: 'prague — esdeekid', src: '/music/prague.mp3', artist: 'EsDeeKid', song: 'Prague' },
-  // lyrics are looked up live on lrclib.net by artist + song.
-  // to use your own synced file instead, add  lrc: '/music/song.lrc'
-];
-
-const $ = id => document.getElementById(id);
-const bg = $('bg'), haze = $('haze');
-const PLAY = '<path d="M4 2l10 6-10 6z"/>', PAUSE = '<path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/>';
-
-/* background video: fade in once it can play, keep the haze if there's no file */
-function showBg(){ bg.classList.add('on'); setTimeout(() => haze.hidden = true, 1300); }
-if (bg.readyState >= 3) showBg(); else bg.addEventListener('canplay', showBg, { once: true });
-
-/* ---------- player ---------- */
-const audio = TRACKS.length ? new Audio() : null;
-const media = () => audio || bg;           // what the player controls
-let ti = 0;
-function load(i, play){
-  if (!audio) return;
-  ti = (i + TRACKS.length) % TRACKS.length;
-  audio.src = TRACKS[ti].src;
-  $('track').textContent = TRACKS[ti].title || '';
-  if (play) audio.play().catch(()=>{});
-}
-if (audio){
-  audio.addEventListener('ended', () => load(ti + 1, true));
-  load(0, false);
-  // pick the song back up where it was after visiting another page
-  try{
-    const r = JSON.parse(sessionStorage.getItem('yatto-pos') || 'null');
-    if (r && r.i < TRACKS.length){ load(r.i, false); audio.addEventListener('loadedmetadata', () => { audio.currentTime = r.t; }, { once: true }); }
-  }catch(e){}
-  addEventListener('pagehide', () => { try{ sessionStorage.setItem('yatto-pos', JSON.stringify({ i: ti, t: audio.currentTime })); }catch(e){} });
-}
-
-const fmt = s => !isFinite(s) ? '0:00' : Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
-function ui(){
-  const m = media(), playing = audio ? !audio.paused : (!bg.paused && !bg.muted);
-  $('ppi').innerHTML = playing ? PAUSE : PLAY;
-  $('cur').textContent = fmt(m.currentTime);
-  $('dur').textContent = fmt(m.duration);
-  $('fill').style.width = (m.duration ? m.currentTime / m.duration * 100 : 0) + '%';
-}
-setInterval(ui, 250);
-
-function toggle(){
-  if (audio){ audio.paused ? audio.play().catch(()=>{}) : audio.pause(); }
-  else { bg.muted = !bg.muted; if (bg.paused) bg.play().catch(()=>{}); }
-  ui();
-}
-$('pp').onclick = toggle;
-$('prev').onclick = () => { const m = media(); if (audio && m.currentTime < 3) load(ti - 1, true); else m.currentTime = 0; };
-$('next').onclick = () => { if (audio) load(ti + 1, true); else bg.currentTime = 0; };
-$('seek').onclick = e => {
-  const m = media(), r = e.currentTarget.getBoundingClientRect();
-  if (m.duration) m.currentTime = (e.clientX - r.left) / r.width * m.duration;
+   songs: put mp3s in /music/ and add a line per song.
+     song + artist  → shown in the player, and used to look up synced lyrics on lrclib.net
+     feat: 'someone'  → shown after the artist (not used for the lyrics lookup)
+     offset: 1.5      → shift this song's lyrics (seconds; + = later) if they run early or late
+     lrc: '/music/song.lrc'  → use your own synced lyrics file instead
+     art: '/music/song.jpg'  → cover shown on the vinyl label                              */
+window.YATTO_CONFIG = {
+  tracks: [
+    { title: 'prague — esdeekid', src: '/music/prague.mp3', artist: 'EsDeeKid', song: 'Prague' },
+    { src: '/music/duvet.mp3',     artist: 'bôa',          song: 'Duvet' },
+    { src: '/music/roommates.mp3', artist: 'Malcolm Todd', song: 'Roommates' },
+    { src: '/music/chest-pain.mp3', artist: 'Malcolm Todd', song: 'Chest Pain' },
+    { src: '/music/earrings.mp3',  artist: 'Malcolm Todd', song: 'Earrings' },
+    // waiting on the mp3s — drop the file in /music/ and remove the two slashes:
+    // { src: '/music/sweet-boy.mp3', artist: 'Malcolm Todd', song: 'Sweet Boy' },
+    // { src: '/music/vogue.mp3',     artist: 'Don Toliver',  song: 'Vogue', feat: 'Tame Impala & FKA twigs' },
+  ],
+  bios: ['touch grass? never heard of her', 'unpaid intern of my own life'],
+  discordId: '1486589944217604227',
+  discordUser: 'yattoo',
+  email: 'yatto@yatto.lol',
+  lyricsOffset: 0,      // seconds; raise if lyrics show too early, lower if too late
+  weatherUnit: 'celsius' // or 'fahrenheit'
 };
-
-/* ---------- volume (remembered between visits) ---------- */
-const volEl = $('vol');
-let vol = 0.5, lastVol = 0.5;
-try{ const v = parseFloat(localStorage.getItem('yatto-vol')); if (v >= 0 && v <= 1) vol = v; }catch(e){}
-function setVol(v){
-  vol = Math.min(1, Math.max(0, v));
-  if (vol > 0) lastVol = vol;
-  media().volume = vol;
-  volEl.value = vol; volEl.style.setProperty('--v', vol * 100 + '%');
-  $('vi').innerHTML = '<path d="M2 6h3l4-3v10L5 10H2z"/>' +
-    (vol === 0 ? '<path d="M11 6l4 4m0-4l-4 4" stroke="#fff" stroke-width="1.5" fill="none"/>'
-      : (vol > .1 ? '<path d="M11 5.5a3.5 3.5 0 0 1 0 5" stroke="#fff" stroke-width="1.4" fill="none"/>' : '') +
-        (vol > .55 ? '<path d="M12.5 3.5a6 6 0 0 1 0 9" stroke="#fff" stroke-width="1.4" fill="none"/>' : ''));
-  try{ localStorage.setItem('yatto-vol', vol); }catch(e){}
-}
-volEl.addEventListener('input', () => setVol(+volEl.value));
-$('mute').onclick = () => setVol(vol > 0 ? 0 : lastVol);
-setVol(vol);
-
-/* ---------- music: try to start right away; if the browser blocks sound,
-   start on the first click / tap / key anywhere on the page ---------- */
-requestAnimationFrame(() => document.body.classList.add('in'));
-let started = false;
-function startMusic(){
-  if (started) return;
-  const p = audio ? audio.play() : (bg.muted = false, bg.play());
-  Promise.resolve(p).then(() => { started = true; ui(); }).catch(() => { if (!audio) bg.muted = true; });
-}
-startMusic();
-['pointerdown','keydown','touchstart'].forEach(ev => addEventListener(ev, e => {
-  if (e.target.closest && e.target.closest('.ctl,.seek,.vol')) { started = true; return; }  // player buttons handle themselves
-  startMusic();
-}, { passive: true }));
-
-/* ---------- synced lyrics (lrclib.net, loaded live) ---------- */
-let LY = [], lyIdx = -1, lyFor = -1;
-const LY_OFFSET = 0;   // seconds; raise if lyrics show too early, lower if too late
-function parseLrc(t){
-  const out = [];
-  for (const line of (t || '').split('\n')){
-    const tags = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
-    const text = line.replace(/\[[^\]]*\]/g, '').trim();
-    for (const m of tags) out.push({ t: +m[1]*60 + +m[2], text });
-  }
-  return out.sort((a, b) => a.t - b.t);
-}
-async function loadLyrics(i){
-  const tr = TRACKS[i]; LY = []; lyIdx = -1; lyFor = i;
-  $('lyrics').hidden = true; $('ly').textContent = '';
-  if (!tr) return;
-  let lrc = '';
-  try{
-    if (tr.lrc) lrc = await (await fetch(tr.lrc)).text();
-    else if (tr.artist && tr.song){
-      const key = 'aidaid-lrc-' + tr.artist + '-' + tr.song;
-      try{ lrc = sessionStorage.getItem(key) || ''; }catch(e){}
-      if (!lrc){
-        const q = 'artist_name=' + encodeURIComponent(tr.artist) + '&track_name=' + encodeURIComponent(tr.song);
-        let r = await fetch('https://lrclib.net/api/get?' + q);
-        let j = r.ok ? await r.json() : null;
-        if (!j || !j.syncedLyrics){
-          const l = await (await fetch('https://lrclib.net/api/search?' + q)).json();
-          j = (l || []).find(x => x.syncedLyrics);
-        }
-        lrc = (j && j.syncedLyrics) || '';
-        try{ if (lrc) sessionStorage.setItem(key, lrc); }catch(e){}
-      }
-    }
-  }catch(e){}
-  if (lyFor !== i) return;               // track changed while loading
-  LY = parseLrc(lrc);
-  if (LY.length) $('lyrics').hidden = false;
-}
-let lyTimer;
-function syncLyrics(){
-  if (!audio || !LY.length) return;
-  const now = audio.currentTime + LY_OFFSET;
-  let i = -1;
-  for (let k = 0; k < LY.length && LY[k].t <= now; k++) i = k;
-  if (i === lyIdx) return;
-  lyIdx = i;
-  const el = $('ly'), text = i >= 0 ? LY[i].text : '';
-  el.classList.add('out'); clearTimeout(lyTimer);
-  lyTimer = setTimeout(() => { el.textContent = text || '♪'; el.classList.remove('out'); }, 180);
-}
-if (audio){
-  audio.addEventListener('timeupdate', syncLyrics);
-  setInterval(syncLyrics, 100);
-  audio.addEventListener('loadstart', () => { if (lyFor !== ti) loadLyrics(ti); });
-  loadLyrics(ti);
-}
-
-/* ---------- live ny time ---------- */
-function tick(){
-  try{ $('clock').textContent = new Date().toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).toLowerCase(); }catch(e){}
-}
-tick(); setInterval(tick, 1000);
-
-/* ---------- weather? ---------- */
-
-const WX_ICONS= { 0:'☀', 1:'🌤', 2:'⛅', 3:'☁', 45:'🌫', 48:'🌫', 51:'🌦', 53:'🌦', 55:'🌦',
-  61:'🌧', 63:'🌧', 65:'🌧', 66:'🌧', 67:'🌧', 71:'🌨', 73:'🌨', 75:'❄', 77:'❄',
-  80:'🌦', 81:'🌧', 82:'🌧', 85:'🌨', 86:'❄', 95:'⛈', 96:'⛈', 99:'⛈' };
-  async function weather(){
-    try{
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.71&longitude=-74.01&current=temperature_2m,weather_code&temperature_unit=celsius');
-      const c = (await r.json()).current;
-      document.getElementById('wx').textContent = Math.round(c.temperature_2m) + '°C ' + (WX_ICONS[c.weather_code] || '');
-      document.getElementById('wx').hidden = false;
-      document.getElementById('wxsep').hidden = false;
-    }catch(e){}
-  }
-
-/* ---------- live discord status + spotify (lanyard) ---------- */
-const DISCORD_ID = '1486589944217604227';
-function render(d){
-  if (!d) return;
-  const st = d.discord_status || 'offline';
-  const game = (d.activities || []).find(a => a.type === 0);
-  const custom = (d.activities || []).find(a => a.type === 4 && a.state);
-  let cls = st, txt = {online:'online', idle:'idle', dnd:'do not disturb', offline:'offline'}[st] || st;
-  if (d.listening_to_spotify && d.spotify){
-    cls = 'spotify';
-    txt = 'listening to ' + d.spotify.song + ' — ' + (d.spotify.artist || '').replace(/;/g, ',');
-  } else if (game) txt += ' · playing ' + game.name;
-  else if (custom && st !== 'offline') txt += ' · ' + custom.state;
-  $('dot').className = 'dot ' + cls;
-  $('stext').textContent = txt;
-  $('status').hidden = false;
-}
-function connect(){
-  let ws, hb;
-  try{ ws = new WebSocket('wss://api.lanyard.rest/socket'); }catch(e){ return poll(); }
-  ws.onmessage = ev => {
-    const m = JSON.parse(ev.data);
-    if (m.op === 1){
-      ws.send(JSON.stringify({op:2, d:{subscribe_to_id: DISCORD_ID}}));
-      hb = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({op:3})), m.d.heartbeat_interval);
-    } else if (m.op === 0 && (m.t === 'INIT_STATE' || m.t === 'PRESENCE_UPDATE')) render(m.d);
-  };
-  ws.onclose = () => { clearInterval(hb); setTimeout(connect, 5000); };
-  ws.onerror = () => { try{ ws.close(); }catch(e){} };
-}
-async function poll(){
-  try{ const j = await (await fetch('https://api.lanyard.rest/v1/users/' + DISCORD_ID)).json(); if (j.success) render(j.data); }catch(e){}
-  setTimeout(poll, 15000);
-}
-connect();
-
-/* ---------- typing bio (edit the lines) ---------- */
-const LINES = ['touch grass? never heard of her', 'unpaid intern of my own life'];
-(async () => {
-  const el = $('type'), wait = ms => new Promise(r => setTimeout(r, ms));
-  await wait(600);
-  for (let i = 0; ; i = (i + 1) % LINES.length){
-    for (const ch of LINES[i]){ el.textContent += ch; await wait(55 + Math.random()*50); }
-    await wait(2600);
-    while (el.textContent){ el.textContent = el.textContent.slice(0, -1); await wait(28); }
-    await wait(350);
-  }
-})();
-
-/* ---------- copy email / discord ---------- */
-const toastEl = $('toast'); let tt;
-function toast(t){ toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 1600); }
-async function copy(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){ return false; } }
-$('email').onclick = async e => { if (await copy('yatto@yatto.lol')){ e.preventDefault(); toast('copied yatto@yatto.lol'); } };
-$('discord').onclick = async e => { if (await copy('yattoo')){ e.preventDefault(); toast('copied discord: yattoo'); } };
-$('mc').onerror = function(){ this.onerror = null; this.src = 'https://minotar.net/helm/knqr/52.png'; };
-
-/* ---------- view counter (same counter as before, so the number carries over) ---------- */
-(async () => {
-  let counted = false; try{ counted = sessionStorage.getItem('aidaid-counted') === '1'; }catch(e){}
-  try{
-    const j = await (await fetch('https://abacus.jasoncameron.dev/' + (counted ? 'get' : 'hit') + '/aidaid.lol/visits')).json();
-    if (typeof j.value === 'number'){ $('views').textContent = j.value.toLocaleString(); try{ sessionStorage.setItem('aidaid-counted','1'); }catch(e){} }
-  }catch(e){}
-})();
-
-/* ---------- no right-click / drag-saving the pfp ---------- */
-document.querySelector('.pfp').addEventListener('contextmenu', e => e.preventDefault());
-document.querySelector('.pfp').addEventListener('dragstart', e => e.preventDefault());
-
-/* ---------- custom cursor (mouse only, phones keep the normal touch) ---------- */
-(() => {
-  if (!matchMedia('(pointer:fine)').matches) return;
-  const dot = document.createElement('div'), ring = document.createElement('div');
-  dot.id = 'c-dot'; ring.id = 'c-ring'; document.body.append(dot, ring);
-  const root = document.documentElement; root.classList.add('cc');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, moved = false;
-  addEventListener('mousemove', e => {
-    x = e.clientX; y = e.clientY; moved = true;
-    dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-    ring.classList.toggle('hov', !!(e.target.closest && e.target.closest('a,button,input,[role=slider]')));
-  });
-  addEventListener('mousedown', () => ring.classList.add('down'));
-  addEventListener('mouseup', () => ring.classList.remove('down'));
-  document.addEventListener('mouseleave', () => root.classList.add('out'));
-  document.addEventListener('mouseenter', () => root.classList.remove('out'));
-  (function loop(){
-    const k = still ? 1 : .18;
-    rx += (x - rx) * k; ry += (y - ry) * k;
-    if (moved) ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
-    requestAnimationFrame(loop);
-  })();
-})();
 </script>
+<script src="/assets/fx.js?v=2"></script>
+<script src="/assets/home.js?v=2"></script>
 </body>
 </html>
