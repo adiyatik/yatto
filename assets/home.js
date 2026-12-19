@@ -369,7 +369,7 @@ $('lyrBtn').onclick = toggleLyrics;
    ========================================================================== */
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (body.classList.contains('pre')){
+  if (body.classList.contains('pre') || body.classList.contains('leaving')){
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); enter(); }
     return;
   }
@@ -403,14 +403,18 @@ addEventListener('keydown', e => {
 let saved = null; try{ saved = JSON.parse(store.get('yatto-pos', true) || 'null'); }catch(e){}
 
 function enter(){
-  if (!body.classList.contains('pre')) return;
+  if (!body.classList.contains('pre') || body.classList.contains('leaving')) return;
   initGraph(); if (N) play();                                    // inside the click / key press, so sound is allowed
-  body.classList.remove('pre'); body.classList.add('ready');
-  letters.forEach(l => { l.style.translate = ''; });
-  requestAnimationFrame(() => Y.enter());
   if (document.activeElement === gate) gate.blur();
-  if (Y.cursorRefresh) Y.cursorRefresh();
-  setTimeout(() => body.classList.add('on'), 1500);
+  if (reduce){ body.classList.remove('pre'); body.classList.add('ready', 'on'); Y.enter(); return; }
+  body.classList.add('ready', 'leaving');                        // 1. the small word, line and hint cut to black
+  setTimeout(() => {
+    letters.forEach(l => { l.style.translate = ''; });
+    body.classList.remove('pre', 'leaving'); body.classList.add('entering');   // 2. glow + dust fade up, the big word types in, the rest follows
+    Y.enter();
+    if (Y.cursorRefresh) Y.cursorRefresh();
+  }, 230);
+  setTimeout(() => { body.classList.add('on'); body.classList.remove('entering'); }, 230 + 900 + letters.length * 95 + 2600);
 }
 gate.addEventListener('click', enter);
 
@@ -555,7 +559,7 @@ mc.onerror = () => {
   const LINES = (cfg.bios || []).filter(Boolean); if (!LINES.length) return;
   const el = $('type'), wait = ms => new Promise(r => setTimeout(r, ms));
   while (body.classList.contains('pre')) await wait(200);
-  await wait(900);
+  await wait(2400);
   for (let i = 0; ; i = (i + 1) % LINES.length){
     if (reduce){ el.textContent = LINES[i]; await wait(4200); continue; }
     for (const ch of LINES[i]){ el.textContent += ch; await wait(48 + Math.random() * 52); }

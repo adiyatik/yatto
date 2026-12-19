@@ -50,7 +50,7 @@ svg{display:block}
 
 /* ---------- background stack ---------- */
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg);
-  opacity:1;transition:opacity 1.2s cubic-bezier(.3,.1,.3,1)}
+  opacity:1;transition:opacity 1.9s cubic-bezier(.3,.1,.3,1) .3s}
 .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   transform:scale(var(--video-zoom));filter:grayscale(.72) contrast(1.08) brightness(.92) blur(.6px)}
 .bg-shade{position:absolute;inset:0;
@@ -115,7 +115,8 @@ body.pre .stage{transition:none}
 
 /* --- wordmark --- */
 .word-wrap{position:relative;display:inline-block;transform-origin:50% 50%;will-change:transform;
-  transition:transform 1.05s var(--ease-out)}
+  transition:opacity .2s linear}
+body.leaving .word-wrap{opacity:0}
 .halo{position:absolute;left:50%;top:50%;width:128%;height:260%;translate:-50% -50%;pointer-events:none;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.2),rgba(255,255,255,.06) 42%,transparent 70%);
   filter:blur(18px);opacity:.6;will-change:opacity,transform}
@@ -124,11 +125,14 @@ body.pre .stage{transition:none}
   padding-top:.06em;
   text-shadow:-.012em 0 rgba(255,64,87,.34),.012em 0 rgba(96,200,255,.3),0 0 .22em rgba(255,255,255,.2),0 0 .6em rgba(255,255,255,.1);
   will-change:translate}
-.word .ch{display:inline-block;opacity:0;transform:translateY(.32em) scale(1.06);filter:blur(.12em);
-  --dl:calc(var(--i) * 75ms + 120ms);
-  transition:opacity .9s var(--ease-out) var(--dl),transform 1.1s var(--ease-out) var(--dl),filter .9s var(--ease-out) var(--dl),translate .45s var(--ease-out)}
-body.ready .word .ch{opacity:1;transform:none;filter:none}
-body.on .word .ch{transition:translate .45s var(--ease-out)}
+.word .ch{display:inline-block;opacity:0;transition:translate .45s var(--ease-out)}
+/* entrance screen: the word types itself, each letter landing blurred then snapping sharp */
+body.pre.ready .word .ch{animation:typeGate .34s var(--ease-out) both;animation-delay:calc(var(--i) * 95ms + 120ms)}
+/* after the click: it types again at full size, out of the dark */
+body.entering .word .ch{animation:typeBig .85s var(--ease-out) both;animation-delay:calc(var(--i) * 95ms + 900ms)}
+body.on .word .ch{opacity:1}
+@keyframes typeGate{0%{opacity:0;filter:blur(.16em)}35%{opacity:1}100%{opacity:1;filter:blur(0)}}
+@keyframes typeBig{0%{opacity:0;filter:blur(.2em)}45%{opacity:.5;filter:blur(.08em)}100%{opacity:1;filter:blur(0)}}
 /* vhs tracking glitch: two displaced slices of the same text */
 .word::before,.word::after{content:attr(data-text);position:absolute;left:0;right:0;top:0;padding-top:.06em;opacity:0;pointer-events:none}
 .word.glitch::before{opacity:.95;animation:tearA .32s steps(1) both}
@@ -165,12 +169,14 @@ body.pre .word-wrap{transform:translate3d(0,var(--gate-dy,0px),0) scale(var(--ga
 body.pre .gate{display:block}
 .gate-spot{position:absolute;left:0;top:0;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(255,255,255,.07),transparent 62%);opacity:0;transition:opacity .6s;will-change:transform}
-.gate-line,.gate-hint{position:absolute;left:50%;translate:-50% 0;opacity:0;transition:opacity .9s var(--ease-out) .95s,transform 1.1s var(--ease-out) .95s}
+.gate-line,.gate-hint{position:absolute;left:50%;translate:-50% 0;opacity:0;transition:opacity .7s var(--ease-out) 2s,transform .9s var(--ease-out) 2s}
+.gate-hint{transition-delay:2.5s}
+body.leaving .gate-line,body.leaving .gate-hint{opacity:0!important;animation:none!important;transition:opacity .2s linear}
 .gate-line{top:calc(50% + var(--gate-h,120px) / 2 + clamp(18px,3.2dvh,32px));width:88px;height:1px;background:var(--fg);transform:scaleX(0)}
 .gate-hint{top:calc(50% + var(--gate-h,120px) / 2 + clamp(18px,3.2dvh,32px) + 22px);width:max-content;max-width:90vw;
   font-family:var(--f-mono);font-size:10.5px;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;color:var(--fg3);transform:translateY(6px)}
 body.ready .gate-line{opacity:1;transform:none}
-body.ready .gate-hint{opacity:1;transform:none;animation:breath 3.6s ease-in-out 2s infinite}
+body.ready .gate-hint{opacity:1;transform:none;animation:breath 3.6s ease-in-out 3.6s infinite}
 body.pre.ready .halo{animation:halo 3.6s ease-in-out 1.6s infinite}
 @keyframes breath{50%{opacity:.38}}
 @keyframes halo{50%{opacity:.9;transform:scale(1.06)}}
@@ -183,7 +189,7 @@ body.pre.ready .halo{animation:halo 3.6s ease-in-out 1.6s infinite}
 .dc-in{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
   background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.11),transparent 65%)}
 @media (hover:hover){
-  .dc{transition:translate .45s var(--ease-out),border-color .3s,box-shadow .45s var(--ease-out),opacity 1s var(--ease-out),transform 1s var(--ease-out)}
+  .dc{transition:translate .45s var(--ease-out),border-color .3s,box-shadow .45s var(--ease-out),opacity .9s var(--ease-out) calc(var(--d,0) * 1ms),transform .9s var(--ease-out) calc(var(--d,0) * 1ms)}
   .dc:hover{translate:0 -2px;border-color:rgba(255,255,255,.26);box-shadow:0 18px 48px rgba(0,0,0,.5)}
   .dc:hover .dc-in{opacity:1}
 }
@@ -236,7 +242,8 @@ body.pre.ready .halo{animation:halo 3.6s ease-in-out 1.6s infinite}
 
 /* --- shortcut hints (corner hud, desktop only) --- */
 .keys{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));z-index:15;display:none;flex-direction:column;gap:7px;
-  font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3);opacity:.75}
+  font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3)}
+body:not(.pre) .keys.rv{opacity:.75}
 .keys.l{left:max(var(--pad),env(safe-area-inset-left));align-items:flex-start}
 .keys.r{right:max(var(--pad),env(safe-area-inset-right));align-items:flex-end}
 .keys span{display:flex;align-items:center;gap:8px}
@@ -249,7 +256,7 @@ body.pre.ready .halo{animation:halo 3.6s ease-in-out 1.6s infinite}
    ========================================================================== */
 .dock{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));z-index:25;translate:-50% 0;
   width:min(456px,calc(100vw - 24px));
-  opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease-out) .32s,transform 1s var(--ease-out) .32s}
+  opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease-out) 1.75s,transform 1s var(--ease-out) 1.75s}
 body:not(.pre) .dock{opacity:1;transform:none}
 body.pre .dock{visibility:hidden}
 
@@ -480,7 +487,7 @@ html.fx-off .word.glitch,html.fx-off .word.glitch::before,html.fx-off .word.glit
 html.fx-off .page-title.glitch,html.fx-off .page-title.glitch::before,html.fx-off .page-title.glitch::after{animation:none;opacity:1}
 html.fx-off .word::before,html.fx-off .word::after,html.fx-off .page-title::before,html.fx-off .page-title::after{display:none}
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
   .vinyl{animation:none!important}
   .caret{animation:none!important}
   .fade{opacity:1;transform:none}

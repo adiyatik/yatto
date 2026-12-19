@@ -258,7 +258,7 @@ tick(); setInterval(tick, 1000);
   const els = document.querySelectorAll('[data-glitch]'); if (!els.length) return;
   (function again(){
     setTimeout(() => {
-      if (fxOn && !document.hidden && Y.entered && !reduce.matches) els.forEach(el => {
+      if (fxOn && !document.hidden && Y.entered && !reduce.matches && !body.classList.contains('entering')) els.forEach(el => {
         el.classList.add('glitch'); setTimeout(() => el.classList.remove('glitch'), 340);
       });
       again();
