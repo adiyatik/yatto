@@ -551,7 +551,7 @@ dc.addEventListener('pointermove', e => { const r = dc.getBoundingClientRect(); 
 /* minecraft head: second source, then a plain cube if both are down */
 const mc = $('mc'); let mcTry = 0;
 mc.onerror = () => {
-  if (++mcTry === 1) mc.src = 'https://minotar.net/helm/knqr/52.png';
+  if (++mcTry === 1) mc.src = 'https://minotar.net/helm/Palmies/52.png';
   else { mc.onerror = null; mc.outerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zm0 2.3L5.8 7.7 12 11.1l6.2-3.4zM5 9.4v6.4l6 3.3v-6.4zm14 0l-6 3.3v6.4l6-3.3z"/></svg>'; }
 };
 
