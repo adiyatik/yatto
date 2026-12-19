@@ -190,7 +190,7 @@ addEventListener('pointermove', e => {
   body.append(ring, dot);
   const MAG = '.soc a, .pl-btn, .dc-open, .sub a, .sub button, .pop-head button, .page-nav a, .page-nav button, .go, [data-mag]';
   const HOV = 'a, button, [role="button"], [role="slider"], input, .tracks button, .dl';
-  let x = -100, y = -100, rx = -100, ry = -100, w = 34, h = 34, tw = 34, th = 34, mag = null, shown = false, loopId = 0;
+  let x = -100, y = -100, rx = -100, ry = -100, w = 34, h = 34, tw = 34, th = 34, mag = null, shown = false, loopId = 0, down = false;
   function target(el){
     const m = el && el.closest ? el.closest(MAG) : null;
     if (m !== mag){ if (mag) mag.style.translate = ''; mag = m; }
@@ -203,32 +203,38 @@ addEventListener('pointermove', e => {
     else if (gate){ tw = th = 64; }
     else { tw = th = hov ? 46 : 34; }
   }
+  const press = on => { down = on; ring.classList.toggle('down', on); if (!loopId) loopId = requestAnimationFrame(loop); };
   addEventListener('mousemove', e => {
     x = e.clientX; y = e.clientY;
+    if (down && !e.buttons) press(false);                          // a release we never heard about (drag, new tab)
     if (!shown){ shown = true; rx = x; ry = y; root.classList.add('cc'); }
     dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
     target(e.target);
     if (!loopId) loopId = requestAnimationFrame(loop);
   }, { passive: true });
-  addEventListener('mousedown', () => ring.classList.add('down'));
-  addEventListener('mouseup', () => ring.classList.remove('down'));
+  addEventListener('mousedown', () => press(true));
+  ['mouseup', 'dragend', 'blur'].forEach(ev => addEventListener(ev, () => press(false)));
+  document.addEventListener('dragstart', e => e.preventDefault());  // nothing here is meant to be dragged
   document.addEventListener('mouseleave', () => root.classList.add('c-out'));
   document.addEventListener('mouseenter', () => root.classList.remove('c-out'));
   addEventListener('blur', () => root.classList.add('c-out'));
   addEventListener('focus', () => root.classList.remove('c-out'));
-  function loop(){
+  let lt = 0;
+  function loop(t){
     loopId = 0;
+    const dt = Math.min(.05, lt ? (t - lt) / 1000 : .016); lt = t;
     let gx = x, gy = y;
     if (mag && mag.isConnected){
       const r = mag.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       gx = cx + (x - cx) * .22; gy = cy + (y - cy) * .22;           // ring settles on the control
       if (fxOn) mag.style.translate = ((x - cx) * .16).toFixed(1) + 'px ' + ((y - cy) * .16).toFixed(1) + 'px';   // control leans to the cursor
     }
-    const k = fxOn ? .2 : 1;
-    rx += (gx - rx) * k; ry += (gy - ry) * k; w += (tw - w) * .22; h += (th - h) * .22;
+    const k = fxOn ? 1 - Math.exp(-dt * 16) : 1, ks = 1 - Math.exp(-dt * 18);   // same feel at 60 Hz and 240 Hz
+    const pw = down ? tw * .84 : tw, ph = down ? th * .84 : th;     // pressing shrinks the ring's size, never its position
+    rx += (gx - rx) * k; ry += (gy - ry) * k; w += (pw - w) * ks; h += (ph - h) * ks;
     ring.style.width = w.toFixed(1) + 'px'; ring.style.height = h.toFixed(1) + 'px'; ring.style.borderRadius = (Math.min(w, h) / 2).toFixed(1) + 'px';
     ring.style.transform = 'translate3d(' + (rx - w / 2).toFixed(1) + 'px,' + (ry - h / 2).toFixed(1) + 'px,0)';
-    if (Math.abs(gx - rx) > .1 || Math.abs(gy - ry) > .1 || Math.abs(tw - w) > .2 || Math.abs(th - h) > .2 || mag) loopId = requestAnimationFrame(loop);
+    if (Math.abs(gx - rx) > .1 || Math.abs(gy - ry) > .1 || Math.abs(pw - w) > .2 || Math.abs(ph - h) > .2 || mag) loopId = requestAnimationFrame(loop); else lt = 0;
   }
   Y.cursorRefresh = () => { target(document.elementFromPoint(x, y)); if (!loopId) loopId = requestAnimationFrame(loop); };
 })();

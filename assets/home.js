@@ -400,7 +400,6 @@ addEventListener('keydown', e => {
 /* ==========================================================================
    entrance
    ========================================================================== */
-const returning = store.get('yatto-in', true) === '1';
 let saved = null; try{ saved = JSON.parse(store.get('yatto-pos', true) || 'null'); }catch(e){}
 
 function enter(){
@@ -408,7 +407,6 @@ function enter(){
   initGraph(); if (N) play();                                    // inside the click / key press, so sound is allowed
   body.classList.remove('pre'); body.classList.add('ready');
   letters.forEach(l => { l.style.translate = ''; });
-  store.set('yatto-in', '1', true);
   requestAnimationFrame(() => Y.enter());
   if (document.activeElement === gate) gate.blur();
   if (Y.cursorRefresh) Y.cursorRefresh();
@@ -451,17 +449,12 @@ setVol(vol, true); paintModes();
 if (!N) dock.hidden = true;
 prune().then(() => {
   if (!N){ dock.hidden = true; return; }
-  const at = returning && saved ? TRACKS.findIndex(t => t.src === saved.src) : -1;
+  const at = saved ? TRACKS.findIndex(t => t.src === saved.src) : -1;   // back from another page: pick the song up where it was
   if (at >= 0) audio.addEventListener('loadedmetadata', () => { try{ audio.currentTime = saved.t || 0; }catch(e){} }, { once: true });
   load(at >= 0 ? at : 0, wantPlay);
   addEventListener('pagehide', () => store.set('yatto-pos', JSON.stringify({ src: TRACKS[ti].src, t: audio.currentTime, on: !audio.paused }), true));
 });
 
-/* coming back from another page in the same visit: skip the entrance */
-if (returning){
-  body.classList.remove('pre'); body.classList.add('ready', 'on'); Y.enter();
-  if (N && (!saved || saved.on !== false)) wantPlay = true;      // starts if the browser allows; otherwise on the first click (below)
-}
 /* any first click / key: make sure sound is unlocked */
 function gesture(){
   if (body.classList.contains('pre')) return;

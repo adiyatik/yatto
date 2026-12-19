@@ -39,7 +39,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);fon
   font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-a{-webkit-tap-highlight-color:transparent}
+a,img{-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 svg{display:block}
 [hidden]{display:none!important}
 ::selection{background:var(--fg);color:#000}
@@ -95,12 +95,11 @@ html.fx-off .rec i{animation:none}
 
 /* ---------- custom cursor (fine pointers only; added by js) ---------- */
 #c-dot,#c-ring{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:0;will-change:transform;mix-blend-mode:difference}
-#c-dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;transition:opacity .2s,scale .25s var(--ease-out)}
+#c-dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;transition:opacity .2s}
 #c-ring{width:34px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.7);
-  transition:opacity .2s,border-color .25s,background .25s,scale .25s var(--ease-out)}
+  transition:opacity .2s,border-color .25s,background .25s}
 #c-ring.hov{border-color:#fff;background:rgba(255,255,255,.06)}
-#c-ring.down{scale:.86}
-#c-dot.hide{scale:0}
+html.cc #c-dot.hide{opacity:0}
 html.cc,html.cc *{cursor:none!important}
 html.cc #c-dot,html.cc #c-ring{opacity:1}
 html.cc.c-out #c-dot,html.cc.c-out #c-ring{opacity:0}
