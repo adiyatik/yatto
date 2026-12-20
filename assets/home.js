@@ -510,7 +510,7 @@ Y.frame.push(() => {
 /* ==========================================================================
    discord presence (lanyard) — nothing is shown that discord didn't report
    ========================================================================== */
-const DISCORD_ID = cfg.discordId, DISCORD_USER = cfg.discordUser || 'yattoo';
+const DISCORD_ID = cfg.discordId, DISCORD_USER = cfg.discordUser || 'palmiess';
 let gotPresence = false;
 function render(d){
   if (!d) return;
