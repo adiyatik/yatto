@@ -34,8 +34,8 @@ html.mood-offline{--mood:#8a8fa8;--mood-k:.32}
   --ease-io:cubic-bezier(.65,0,.35,1);
   --ease-pop:cubic-bezier(.34,1.45,.64,1);
 
-  --video-dim:.64;       /* how dark the footage gets, 0–1 */
-  --video-zoom:1.36;     /* crops the clip's baked-in "Play / April 7 1998" text; set to 1.04 to show it */
+  --video-dim:.38;       /* how dark the footage gets, 0–1 */
+  --video-zoom:1.04;     /* slight zoom so blur never shows the edges */
   --dock-h:128px;        /* measured by js */
   --pad:clamp(16px,2.4vw,28px);
 }
@@ -60,7 +60,8 @@ svg{display:block}
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg);
   opacity:1;transition:opacity 1.9s cubic-bezier(.3,.1,.3,1) .3s}
 .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  transform:scale(var(--video-zoom));filter:grayscale(.72) contrast(1.08) brightness(.92) blur(.6px)}
+  transform:scale(var(--video-zoom));filter:grayscale(1) contrast(1.1) blur(.5px);opacity:0;transition:opacity 1.8s ease}
+.bg video.on{opacity:1}
 .bg-shade{position:absolute;inset:0;
   background:
     linear-gradient(180deg,rgba(3,3,5,.55) 0%,rgba(3,3,5,0) 26%,rgba(3,3,5,0) 62%,rgba(3,3,5,.78) 100%),

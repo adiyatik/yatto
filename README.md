@@ -10,6 +10,7 @@ Personal site. Plain HTML, CSS and JS — no build step, hosted on GitHub Pages.
 | `assets/site.css` | all styles. Colors, fonts and video darkness are the variables at the top |
 | `assets/fx.js` | shared background: video, grain, particles, cursor, clock |
 | `assets/home.js` | entrance, Discord card, player, lyrics, shortcuts |
+| `bg-1.mp4`, `bg-2.mp4` | background clips; they crossfade one into the next (add more `<video>` tags to add clips) |
 | `music/` | mp3s |
 | `fonts/` | Anton, Outfit, JetBrains Mono (self-hosted) |
 

@@ -47,14 +47,38 @@ Y.toast = msg => {
   clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 1800);
 };
 
-/* ---------- background video ---------- */
-const bg = $('.bg video');
-function syncVideo(){
-  if (!bg) return;
-  if (fxOn && Y.entered && !document.hidden){ const p = bg.play(); if (p && p.catch) p.catch(() => {}); }
-  else bg.pause();
+/* ---------- background footage: the clips in .bg crossfade one into the next, forever ---------- */
+let vids = [...document.querySelectorAll('.bg video')], cur = 0, fading = false;
+const FADE = 1.8;                                        // seconds, matches the css transition
+function playV(v){ const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+function crossfade(){
+  if (fading || vids.length < 2) return;
+  const from = vids[cur], nxt = (cur + 1) % vids.length, to = vids[nxt];
+  fading = true; to.currentTime = 0; playV(to);
+  to.classList.add('on'); from.classList.remove('on');
+  setTimeout(() => { from.pause(); fading = false; }, FADE * 1000 + 100);
+  cur = nxt;
 }
-if (bg) bg.addEventListener('error', () => { bg.style.display = 'none'; }, true);
+function syncVideo(){
+  if (!vids.length) return;
+  if (fxOn && Y.entered && !document.hidden) playV(vids[cur]);
+  else vids.forEach(v => v.pause());
+}
+vids.forEach(v => {
+  v.addEventListener('timeupdate', () => { if (v === vids[cur] && v.duration && v.currentTime > v.duration - FADE - .2) crossfade(); });
+  v.addEventListener('ended', () => { if (v === vids[cur]){ if (vids.length > 1) crossfade(); else { v.currentTime = 0; playV(v); } } });
+  v.addEventListener('error', () => {                    // a clip that won't load drops out; the rest keep going
+    const was = vids[cur]; vids = vids.filter(x => x !== v); v.remove();
+    if (!vids.length) return;
+    cur = Math.max(0, vids.indexOf(was)); if (cur < 0) cur = 0;
+    vids[cur].classList.add('on'); if (vids.length === 1) vids[0].loop = true; syncVideo();
+  }, true);
+});
+if (vids.length){
+  cur = Math.floor(Math.random() * vids.length);         // a different clip opens each visit
+  vids[cur].classList.add('on');
+  if (vids.length === 1) vids[0].loop = true;
+}
 
 /* ---------- film grain: one noise tile, shifted by css ---------- */
 (() => {
