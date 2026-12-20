@@ -9,7 +9,6 @@
 const Y = window.YATTO, cfg = window.YATTO_CONFIG || {};
 const $ = id => document.getElementById(id);
 const root = document.documentElement, body = document.body;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
   get(k, s){ try{ return (s ? sessionStorage : localStorage).getItem(k); }catch(e){ return null; } },
   set(k, v, s){ try{ (s ? sessionStorage : localStorage).setItem(k, v); }catch(e){} }
@@ -316,11 +315,24 @@ function parseLrc(t){
   return out.sort((a, b) => a.t - b.t);
 }
 function lyricsVisible(){ lyr.hidden = !(lyricsOn && LY.length); $('lyrBtn').setAttribute('aria-pressed', String(lyricsOn)); }
-function showLine(text){
+/* each line types itself out, paced to finish well before the next line */
+let typeRaf = 0;
+function showLine(text, gap){
   const out = lyEls[lyFlip], inn = lyEls[lyFlip ^ 1]; lyFlip ^= 1;
+  cancelAnimationFrame(typeRaf);
   out.classList.remove('in'); out.classList.add('out');
-  inn.style.transition = 'none'; inn.className = ''; inn.textContent = text; void inn.offsetWidth; inn.style.transition = '';
-  if (text) inn.classList.add('in');
+  inn.style.transition = 'none'; inn.className = ''; inn.textContent = ''; void inn.offsetWidth; inn.style.transition = '';
+  if (!text) return;
+  const chars = [...text], span = document.createTextNode(''), caret = document.createElement('i');
+  caret.className = 'lc'; inn.append(span, caret); inn.classList.add('in');
+  const dur = Math.max(220, Math.min(chars.length * 42, (gap || 4) * 1000 * .55, 2400));
+  const t0 = performance.now();
+  (function step(now){
+    const n = Math.min(chars.length, Math.ceil((now - t0) / dur * chars.length));
+    if (span.data.length !== n) span.data = chars.slice(0, n).join('');
+    if (n < chars.length) typeRaf = requestAnimationFrame(step);
+    else setTimeout(() => caret.classList.add('gone'), 900);
+  })(t0);
 }
 async function loadLyrics(i){
   const tr = TRACKS[i]; LY = []; lyIdx = -2; lyFor = i;
@@ -354,7 +366,9 @@ function syncLyrics(){
   let i = -1;
   for (let k = 0; k < LY.length && LY[k].t <= now; k++) i = k;
   if (i === lyIdx) return;
-  lyIdx = i; showLine(i >= 0 ? (LY[i].text || '· · ·') : '');
+  lyIdx = i;
+  const gap = i >= 0 && LY[i + 1] ? LY[i + 1].t - LY[i].t : 4;
+  showLine(i >= 0 ? (LY[i].text || '· · ·') : '', gap);
 }
 audio.addEventListener('timeupdate', syncLyrics);
 setInterval(() => { if (!audio.paused) syncLyrics(); }, 120);
@@ -406,7 +420,6 @@ function enter(){
   if (!body.classList.contains('pre') || body.classList.contains('leaving')) return;
   initGraph(); if (N) play();                                    // inside the click / key press, so sound is allowed
   if (document.activeElement === gate) gate.blur();
-  if (reduce){ body.classList.remove('pre'); body.classList.add('ready', 'on'); Y.enter(); return; }
   body.classList.add('ready', 'leaving');                        // 1. the small word, line and hint cut to black
   setTimeout(() => {
     letters.forEach(l => { l.style.translate = ''; });
@@ -419,7 +432,7 @@ function enter(){
 gate.addEventListener('click', enter);
 
 /* cursor play on the entrance: a soft spotlight, and letters that lean toward it */
-if (Y.fine && !reduce){
+if (Y.fine){
   const spot = $('spot');
   gate.addEventListener('mousemove', e => {
     spot.style.opacity = 1; spot.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
@@ -485,7 +498,7 @@ Y.frame.push(() => {
   }
   Y.level += (target - Y.level) * (target > Y.level ? .5 : .09);
   halo.style.opacity = (.5 + Y.level * .5).toFixed(3);
-  if (Y.fine && !reduce){
+  if (Y.fine){
     const m = Y.mouse;
     px += (-m.nx * 12 - px) * .06; py += (-m.ny * 7 - py) * .06;
     word.style.translate = px.toFixed(2) + 'px ' + py.toFixed(2) + 'px';
@@ -510,10 +523,17 @@ function render(d){
   else if (game) act = 'playing ' + game.name;
   else if (custom && st !== 'offline') act = custom.state;
   $('dot').className = 'dc-dot ' + st;
+  setMood(st);
   $('dcStatus').textContent = status;
   $('dcAct').textContent = act; $('dcAct').hidden = !act; $('dcAct').title = act;
 }
 window.render = render;   // handy for testing from the console
+const moodOverride = new URLSearchParams(location.search).get('mood');   // preview: ?mood=online|idle|dnd|offline
+function setMood(st){
+  st = moodOverride || st;
+  ['online', 'idle', 'dnd', 'offline'].forEach(m => root.classList.toggle('mood-' + m, m === st));
+}
+if (moodOverride) setMood(moodOverride);
 function connect(){
   let ws, hb;
   try{ ws = new WebSocket('wss://api.lanyard.rest/socket'); }catch(e){ return poll(); }
@@ -561,7 +581,6 @@ mc.onerror = () => {
   while (body.classList.contains('pre')) await wait(200);
   await wait(2400);
   for (let i = 0; ; i = (i + 1) % LINES.length){
-    if (reduce){ el.textContent = LINES[i]; await wait(4200); continue; }
     for (const ch of LINES[i]){ el.textContent += ch; await wait(48 + Math.random() * 52); }
     await wait(2800);
     while (el.textContent){ el.textContent = el.textContent.slice(0, -1); await wait(26); }
@@ -586,6 +605,12 @@ mc.onerror = () => {
 const WX = { 0: 'clear', 1: 'clear', 2: 'cloudy', 3: 'overcast', 45: 'fog', 48: 'fog', 51: 'drizzle', 53: 'drizzle', 55: 'drizzle', 56: 'drizzle', 57: 'drizzle',
   61: 'rain', 63: 'rain', 65: 'rain', 66: 'sleet', 67: 'sleet', 71: 'snow', 73: 'snow', 75: 'snow', 77: 'snow', 80: 'showers', 81: 'showers', 82: 'showers',
   85: 'snow', 86: 'snow', 95: 'storm', 96: 'storm', 99: 'storm' };
+/* code → what to draw over the footage, and how much */
+const FX = { 45: ['fog', 1], 48: ['fog', 1], 51: ['rain', .25], 53: ['rain', .35], 55: ['rain', .5], 56: ['rain', .3], 57: ['rain', .5],
+  61: ['rain', .45], 63: ['rain', .7], 65: ['rain', 1], 66: ['rain', .5], 67: ['rain', .8], 80: ['rain', .5], 81: ['rain', .75], 82: ['rain', 1],
+  71: ['snow', .35], 73: ['snow', .65], 75: ['snow', 1], 77: ['snow', .3], 85: ['snow', .6], 86: ['snow', .95], 95: ['storm', .9], 96: ['storm', 1], 99: ['storm', 1] };
+const wxOverride = new URLSearchParams(location.search).get('weather');   // preview: ?weather=rain|snow|storm|fog|clear
+if (wxOverride) Y.setWeather(wxOverride === 'clear' ? null : wxOverride, .8);
 async function weather(){
   try{
     const f = cfg.weatherUnit === 'fahrenheit';
@@ -593,6 +618,7 @@ async function weather(){
     const c = (await r.json()).current;
     $('wx').textContent = Math.round(c.temperature_2m) + '°' + (f ? 'f' : 'c') + (WX[c.weather_code] ? ' ' + WX[c.weather_code] : '');
     $('wx').hidden = false; $('wxsep').hidden = false;
+    if (!wxOverride) Y.setWeather(...(FX[c.weather_code] || [null, 0]));
   }catch(e){}
 }
 weather(); setInterval(weather, 10 * 60 * 1000);

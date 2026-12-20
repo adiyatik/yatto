@@ -8,7 +8,6 @@
 
 const root = document.documentElement, body = document.body;
 const $ = s => document.querySelector(s);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const weak = (navigator.hardwareConcurrency || 4) < 4 || (navigator.deviceMemory || 4) < 4 || (navigator.connection && navigator.connection.saveData);
 
@@ -22,7 +21,7 @@ Y.frame = [];           // callbacks run every animation frame: fn(t, dt)
 Y.mouse = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0, seen: false };
 
 /* ---------- motion preference (remembered) ---------- */
-let fxOn = !reduce.matches;
+let fxOn = true;   // on for everyone, whatever the OS motion setting says; the MOTION button turns effects off
 try{ const s = localStorage.getItem('yatto-fx'); if (s === 'on' || s === 'off') fxOn = s === 'on'; }catch(e){}
 Y.fx = () => fxOn;
 function paintFx(){
@@ -72,6 +71,29 @@ if (bg) bg.addEventListener('error', () => { bg.style.display = 'none'; }, true)
 /* ---------- particles: dust with depth, light streaks, faint spectrum ---------- */
 const cv = $('#fx'), g = cv && cv.getContext && cv.getContext('2d');
 let W = 0, H = 0, dpr = 1, parts = [], streaks = [], raf = 0, last = 0, ramp = 0, nextStreak = 0;
+/* weather: set by the page from live nyc conditions — Y.setWeather('rain' | 'snow' | 'storm' | 'fog' | null, 0–1) */
+let wxKind = null, wxAmt = 0, wxShow = 0, drops = [], flakes = [], flash = 0, nextBolt = 0;
+Y.setWeather = (kind, amount) => {
+  wxKind = kind || null; wxAmt = kind ? Math.max(.15, Math.min(1, amount || .6)) : 0;
+  root.classList.toggle('wx-fog', kind === 'fog');
+  buildWeather();
+};
+function buildWeather(){
+  const small = Math.min(innerWidth, innerHeight) < 600, k = (small ? .6 : 1) * (weak ? .6 : 1);
+  const rain = wxKind === 'rain' || wxKind === 'storm', snow = wxKind === 'snow';
+  const nr = rain ? Math.round(Math.min(340, W * H / 4600) * wxAmt * k) : 0;
+  const ns = snow ? Math.round(Math.min(280, W * H / 5200) * wxAmt * k) : 0;
+  while (drops.length < nr) drops.push(dropSeed({}, true)); drops.length = nr;
+  while (flakes.length < ns) flakes.push(flakeSeed({}, true)); flakes.length = ns;
+}
+function dropSeed(d, any){
+  d.z = Math.random(); d.x = Math.random() * (W + 200) - 100; d.y = any ? Math.random() * H : -40 - Math.random() * 200;
+  d.v = 900 + d.z * 900; d.len = 14 + d.z * 34; d.a = .16 + d.z * .34; d.w = .7 + d.z * 1.2; return d;
+}
+function flakeSeed(f, any){
+  f.z = Math.pow(Math.random(), 1.4); f.x = Math.random() * W; f.y = any ? Math.random() * H : -10 - Math.random() * 60;
+  f.r = 1.6 + f.z * 5.4; f.v = 26 + f.z * 80; f.a = .5 + f.z * .5; f.ph = Math.random() * 6.28; f.sw = .6 + Math.random() * 1.2; return f;
+}
 
 function sprite(soft){
   const s = 64, c = document.createElement('canvas'); c.width = c.height = s;
@@ -107,6 +129,7 @@ function build(){
   if (small) n = Math.round(n * .7);
   if (weak) n = Math.round(n * .6);
   parts = Array.from({ length: n }, () => seed({}, true));
+  drops = []; flakes = []; buildWeather();
 }
 function spawnStreak(){
   const dir = Math.random() < .5 ? 1 : -1, ang = (3 + Math.random() * 9) * Math.PI / 180 * (Math.random() < .5 ? 1 : -1);
@@ -151,6 +174,40 @@ function frame(t){
       gr.addColorStop(0, 'rgba(255,255,255,' + s.a + ')'); gr.addColorStop(.25, 'rgba(210,222,255,' + s.a * .5 + ')'); gr.addColorStop(1, 'rgba(210,222,255,0)');
       g.globalAlpha = ramp; g.strokeStyle = gr; g.lineWidth = s.w; g.lineCap = 'round';
       g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(x2, y2); g.stroke();
+    }
+    // weather over the footage
+    wxShow += ((wxKind ? 1 : 0) - wxShow) * Math.min(1, dt * .6);
+    if (drops.length || flakes.length){
+      const wind = Y.mouse.seen ? Y.mouse.nx * 60 : 0;
+      if (drops.length){
+        g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#dfe6f5'; g.lineCap = 'round';
+        for (const d of drops){
+          const vx = -110 + wind - d.z * 60;
+          d.y += d.v * dt; d.x += vx * dt;
+          if (d.y > H + 40 || d.x < -120 || d.x > W + 120) dropSeed(d, false);
+          const k = d.len / d.v;
+          g.globalAlpha = d.a * wxShow * ramp; g.lineWidth = d.w;
+          g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - vx * k, d.y - d.len); g.stroke();
+        }
+      }
+      if (flakes.length){
+        g.globalCompositeOperation = 'lighter';
+        for (const f of flakes){
+          f.y += f.v * dt; f.x += (Math.sin(t * .001 * f.sw + f.ph) * 22 * (.4 + f.z) + wind * .5 * f.z) * dt;
+          if (f.y > H + 12) flakeSeed(f, false);
+          if (f.x < -12) f.x = W + 10; else if (f.x > W + 12) f.x = -10;
+          g.globalAlpha = f.a * wxShow * ramp;
+          g.drawImage(SPR[f.z > .55 ? 1 : 0], f.x - f.r * 2, f.y - f.r * 2, f.r * 4, f.r * 4);
+        }
+      }
+    }
+    if (wxKind === 'storm'){                                // far-off lightning: two quick flickers, rarely
+      if (!nextBolt) nextBolt = t + 5000 + Math.random() * 9000;
+      if (t > nextBolt){ flash = 1; nextBolt = t + 7000 + Math.random() * 12000; setTimeout(() => { flash = Math.max(flash, .7); }, 120); }
+    }
+    if (flash > .01){
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = flash * .22 * ramp; g.fillStyle = '#e8edff'; g.fillRect(0, 0, W, H);
+      flash *= Math.pow(.0009, dt);
     }
     // faint spectrum along the bottom edge while music plays
     const sp = Y.spectrum;
@@ -258,7 +315,7 @@ tick(); setInterval(tick, 1000);
   const els = document.querySelectorAll('[data-glitch]'); if (!els.length) return;
   (function again(){
     setTimeout(() => {
-      if (fxOn && !document.hidden && Y.entered && !reduce.matches && !body.classList.contains('entering')) els.forEach(el => {
+      if (fxOn && !document.hidden && Y.entered && !body.classList.contains('entering')) els.forEach(el => {
         el.classList.add('glitch'); setTimeout(() => el.classList.remove('glitch'), 340);
       });
       again();
